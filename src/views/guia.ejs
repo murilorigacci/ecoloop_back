@@ -1,0 +1,43 @@
+<%- include('partials/header') %>
+
+<div style="margin-top: 2rem;">
+  <h1>Guia Prático de Descarte</h1>
+  <p style="color: var(--texto-mutado);">Pesquise um item ou filtre por categoria para saber como preparar o resíduo.</p>
+
+  <form action="/guia" method="GET" class="card" style="margin-top: 1rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+    <input type="text" name="busca" class="form-control" style="flex: 2;" placeholder="Buscar item (ex: garrafa, caixa, pilha)..." value="<%= buscaAtual || '' %>">
+    <select name="categoria" class="form-control" style="flex: 1;">
+      <option value="">Todas as categorias</option>
+      <% (categorias || []).forEach(cat => { %>
+        <option value="<%= cat.slug %>" <%= categoriaAtual === cat.slug ? 'selected' : '' %>><%= cat.nome %></option>
+      <% }) %>
+    </select>
+    <button type="submit" class="btn btn-primary">Filtrar</button>
+    <% if (buscaAtual || categoriaAtual) { %>
+      <a href="/guia" class="btn btn-outline">Limpar</a>
+    <% } %>
+  </form>
+
+  <div class="grid-cards">
+    <% if (guias && guias.length > 0) { %>
+      <% guias.forEach(guia => { %>
+        <div class="card">
+          <span class="badge">Cuidado: <%= guia.nivel_cuidado %></span>
+          <h3 style="margin-top: 0.5rem;"><%= guia.titulo_item %></h3>
+          <p style="font-size: 0.85rem; color: var(--verde-principal); font-weight: 600;">
+            Categoria: <%= guia.categoria ? guia.categoria.nome : 'Geral' %>
+          </p>
+          <hr style="border: 0; border-top: 1px solid var(--cinza-borda); margin: 0.8rem 0;">
+          <p><strong>✅ Como preparar:</strong> <%= guia.como_preparar %></p>
+          <% if (guia.o_que_nao_fazer) { %>
+            <p style="margin-top: 0.6rem; color: #991b1b;"><strong>❌ O que não fazer:</strong> <%= guia.o_que_nao_fazer %></p>
+          <% } %>
+        </div>
+      <% }) %>
+    <% } else { %>
+      <div class="card"><p>Nenhuma orientação encontrada.</p></div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
