@@ -1,23 +1,36 @@
 {
   "name": "ecoloop-back",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Plataforma Digital de Reciclagem e Descarte Consciente - Ecoloop",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "nodemon server.js",
+    "build": "npm install && npx prisma generate && npx prisma db push",
+    "start": "node server.js",
+    "seed": "node prisma/seed.js"
   },
-  "keywords": [],
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
+  "keywords": [
+    "ecoloop",
+    "reciclagem",
+    "sustentabilidade",
+    "prisma",
+    "ejs",
+    "nodejs"
+  ],
   "type": "commonjs",
   "dependencies": {
-    "@prisma/client": "^6.19.3",
+    "@prisma/client": "6.19.0",
     "bcryptjs": "^3.0.3",
-    "dotenv": "^18.0.10",
-    "ejs": "^7.0.2",
-    "express": "^5.3.0",
+    "dotenv": "^17.3.1",
+    "ejs": "^5.0.1",
+    "express": "^5.2.1",
     "express-session": "^1.19.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.14",
-    "prisma": "^6.19.3"
+    "prisma": "6.19.0"
   }
 }

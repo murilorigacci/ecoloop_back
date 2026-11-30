@@ -1,15 +1,152 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id_usuario            String   @id @default(uuid()) @db.Uuid
+  nome                  String   @db.VarChar(150)
+  email                 String   @unique @db.VarChar(150)
+  senha_hash            String   @db.VarChar(255)
+  cpf_cnpj              String?  @db.VarChar(18)
+  tipo_perfil           String   @default("cidadao") @db.VarChar(20)
+  cidade                String?  @db.VarChar(100)
+  uf                    String?  @db.Char(2)
+  saldo_creditos_verdes Int      @default(0)
+  total_co2_evitado_kg  Decimal  @default(0.00) @db.Decimal(10, 2)
+  criado_em             DateTime @default(now())
+
+  ecopontos_geridos     Ecoponto[]
+  descartes             DescarteRegistrado[]
+  resgates              ResgateBeneficio[]
+
+  @@map("usuario")
+}
+
+model Ecoponto {
+  id_ecoponto           String   @id @default(uuid()) @db.Uuid
+  id_gestor             String   @db.Uuid
+  nome_fantasia         String   @db.VarChar(150)
+  razao_social          String?  @db.VarChar(150)
+  cnpj                  String?  @db.VarChar(18)
+  tipo_entidade         String   @db.VarChar(30)
+  telefone              String?  @db.VarChar(20)
+  email_contato         String?  @db.VarChar(150)
+  cep                   String   @db.VarChar(9)
+  logradouro            String   @db.VarChar(150)
+  numero                String?  @db.VarChar(20)
+  bairro                String?  @db.VarChar(100)
+  cidade                String   @db.VarChar(100)
+  uf                    String   @db.Char(2)
+  latitude              Decimal  @db.Decimal(10, 8)
+  longitude             Decimal  @db.Decimal(11, 8)
+  horario_funcionamento String?  @db.VarChar(150)
+  regras_acesso         String?  @db.Text
+  aceita_agendamento    Boolean  @default(false)
+  status_validacao      String   @default("pendente") @db.VarChar(20)
+  criado_em             DateTime @default(now())
+
+  gestor                Usuario  @relation(fields: [id_gestor], references: [id_usuario])
+  categorias            EcopontoCategoria[]
+  descartes             DescarteRegistrado[]
+
+  @@map("ecoponto")
+}
+
+model CategoriaMaterial {
+  id_categoria     Int      @id @default(autoincrement())
+  nome             String   @db.VarChar(100)
+  slug             String   @unique @db.VarChar(100)
+  icone_url        String?  @db.VarChar(255)
+  descricao_curta  String?  @db.Text
+  pontos_por_kg    Int
+  fator_co2_por_kg Decimal  @db.Decimal(6, 2)
+  ativo            Boolean  @default(true)
+
+  ecopontos        EcopontoCategoria[]
+  descartes        DescarteRegistrado[]
+  guias            GuiaDescarte[]
+
+  @@map("categoria_material")
+}
+
+model EcopontoCategoria {
+  id_ecoponto           String  @db.Uuid
+  id_categoria          Int
+  observacao_especifica String? @db.VarChar(150)
+
+  ecoponto  Ecoponto          @relation(fields: [id_ecoponto], references: [id_ecoponto], onDelete: Cascade)
+  categoria CategoriaMaterial @relation(fields: [id_categoria], references: [id_categoria], onDelete: Cascade)
+
+  @@id([id_ecoponto, id_categoria])
+  @@map("ecoponto_categoria")
+}
+
+model DescarteRegistrado {
+  id_descarte        String    @id @default(uuid()) @db.Uuid
+  id_usuario         String    @db.Uuid
+  id_ecoponto        String    @db.Uuid
+  id_categoria       Int
+  peso_estimado_kg   Decimal   @db.Decimal(8, 2)
+  creditos_gerados   Int
+  co2_evitado_kg     Decimal   @db.Decimal(8, 2)
+  codigo_validacao   String    @unique @db.VarChar(30)
+  status             String    @default("pendente") @db.VarChar(20)
+  observacao_usuario String?   @db.Text
+  data_registro      DateTime  @default(now())
+  data_validacao     DateTime?
+
+  usuario   Usuario           @relation(fields: [id_usuario], references: [id_usuario])
+  ecoponto  Ecoponto          @relation(fields: [id_ecoponto], references: [id_ecoponto])
+  categoria CategoriaMaterial @relation(fields: [id_categoria], references: [id_categoria])
+
+  @@map("descartes_registrados")
+}
+
+model GuiaDescarte {
+  id_guia         Int     @id @default(autoincrement())
+  id_categoria    Int
+  titulo_item     String  @db.VarChar(150)
+  como_preparar   String  @db.Text
+  o_que_nao_fazer String? @db.Text
+  nivel_cuidado   String  @db.VarChar(20)
+  imagem_url      String? @db.VarChar(255)
+
+  categoria CategoriaMaterial @relation(fields: [id_categoria], references: [id_categoria])
+
+  @@map("guia_descarte")
+}
+
+model ParceiroBeneficio {
+  id_beneficio         String    @id @default(uuid()) @db.Uuid
+  titulo               String    @db.VarChar(150)
+  instituicao_parceira String    @db.VarChar(150)
+  descricao            String    @db.Text
+  custo_creditos       Int
+  estoque_disponivel   Int
+  validade_ate         DateTime?
+  ativo                Boolean   @default(true)
+
+  resgates ResgateBeneficio[]
+
+  @@map("parceiro_beneficio")
+}
+
+model ResgateBeneficio {
+  id_resgate         String   @id @default(uuid()) @db.Uuid
+  id_usuario         String   @db.Uuid
+  id_beneficio       String   @db.Uuid
+  creditos_debitados Int
+  voucher_codigo     String   @unique @db.VarChar(30)
+  status             String   @default("ativo") @db.VarChar(20)
+  data_resgate       DateTime @default(now())
+
+  usuario   Usuario           @relation(fields: [id_usuario], references: [id_usuario])
+  beneficio ParceiroBeneficio @relation(fields: [id_beneficio], references: [id_beneficio])
+
+  @@map("resgate_beneficio")
 }
