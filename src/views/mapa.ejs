@@ -1,0 +1,90 @@
+<%- include('partials/header') %>
+
+<%
+  const listaEcopontos = Array.isArray(ecopontos) ? ecopontos : [];
+  const listaCategorias = Array.isArray(categorias) ? categorias : [];
+%>
+
+<div style="margin-top: 2rem;">
+  <h1>Mapa de Ecopontos e Cooperativas</h1>
+  <p style="color: var(--texto-mutado);">Pesquise por nome, rua, bairro ou filtre pelo tipo de material aceito.</p>
+
+  <form action="/ecopontos" method="GET" class="card" style="margin-top: 1rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+    <input
+      type="text"
+      name="busca"
+      class="form-control"
+      style="flex: 2; min-width: 220px;"
+      placeholder="Buscar por nome, logradouro ou bairro..."
+      value="<%= filtroAtual || '' %>"
+    >
+
+    <select name="categoria" class="form-control" style="flex: 1; min-width: 200px;">
+      <option value="">Todos os materiais</option>
+      <% listaCategorias.forEach(cat => { %>
+        <option value="<%= cat.slug %>" <%= categoriaAtual === cat.slug ? 'selected' : '' %>>
+          <%= cat.nome %>
+        </option>
+      <% }) %>
+    </select>
+
+    <button type="submit" class="btn btn-primary">Buscar</button>
+
+    <% if (filtroAtual || categoriaAtual) { %>
+      <a href="/ecopontos" class="btn btn-outline">Limpar filtro</a>
+    <% } %>
+  </form>
+
+  <div class="mapa-layout">
+    <div class="lista-ecopontos">
+      <% if (listaEcopontos.length > 0) { %>
+        <% listaEcopontos.forEach(ponto => { %>
+          <div class="card">
+            <span class="badge"><%= ponto.tipo_entidade %></span>
+            <h3 style="margin-top: 0.4rem;"><%= ponto.nome_fantasia %></h3>
+            <p style="font-size: 0.9rem; color: var(--texto-mutado);">
+              <%= ponto.logradouro %>, <%= ponto.numero || 'S/N' %> - <%= ponto.bairro || '' %>, <%= ponto.cidade %>/<%= ponto.uf %>
+            </p>
+            <p style="font-size: 0.88rem; margin: 0.5rem 0;">
+              <strong>Horário:</strong> <%= ponto.horario_funcionamento || 'Consulte o local' %>
+            </p>
+
+            <% if (Array.isArray(ponto.categorias) && ponto.categorias.length > 0) { %>
+              <div style="margin-bottom: 0.6rem;">
+                <% ponto.categorias.forEach(item => { %>
+                  <span class="badge"><%= item.categoria.nome %></span>
+                <% }) %>
+              </div>
+            <% } %>
+
+            <div style="margin-top: 0.8rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button
+                type="button"
+                class="btn btn-outline btn-focar-mapa"
+                data-lat="<%= ponto.latitude %>"
+                data-lng="<%= ponto.longitude %>"
+              >
+                Ver no mapa
+              </button>
+              <a href="/descartes/meu-impacto" class="btn btn-primary">Registrar Descarte</a>
+
+              <% if (usuarioLogado && (usuarioLogado.tipo_perfil === 'admin' || usuarioLogado.tipo_perfil === 'gestor')) { %>
+                <form action="/ecopontos/excluir/<%= ponto.id_ecoponto %>" method="POST" style="display:inline;" onsubmit="return confirm('Excluir este ecoponto?')">
+                  <button type="submit" class="btn btn-danger">Excluir</button>
+                </form>
+              <% } %>
+            </div>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <div class="card">
+          <p>Nenhum ecoponto encontrado.</p>
+        </div>
+      <% } %>
+    </div>
+
+    <div id="map" data-ecopontos="<%= JSON.stringify(listaEcopontos) %>"></div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

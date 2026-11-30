@@ -1,0 +1,54 @@
+<%- include('partials/header') %>
+
+<section class="hero">
+  <h1>Descarte certo, conecte cooperativas e regenere sua cidade.</h1>
+  <p>
+    Encontre pontos de coleta próximos em Valinhos, consulte como preparar cada material e acumule Créditos Verdes pelas suas ações sustentáveis.
+  </p>
+  <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+    <a href="/ecopontos" class="btn" style="background: #fff; color: #14532d;">Encontrar Ecopontos</a>
+    <a href="/guia" class="btn btn-outline" style="border-color: #fff; color: #fff;">Consultar Guia</a>
+  </div>
+</section>
+
+<% if (typeof metricas !== 'undefined' && metricas) { %>
+  <div class="grid-cards">
+    <div class="card">
+      <p style="color: var(--texto-mutado);">Ecopontos Ativos</p>
+      <div class="kpi-valor"><%= metricas.totalEcopontos %></div>
+    </div>
+    <div class="card">
+      <p style="color: var(--texto-mutado);">Descartes Registrados</p>
+      <div class="kpi-valor"><%= metricas.totalDescartes %></div>
+    </div>
+    <div class="card">
+      <p style="color: var(--texto-mutado);">Resíduos Reciclados</p>
+      <div class="kpi-valor"><%= Number(metricas.pesoTotalKg || 0).toFixed(1) %> kg</div>
+    </div>
+    <div class="card">
+      <p style="color: var(--texto-mutado);">CO₂ Evitado</p>
+      <div class="kpi-valor"><%= Number(metricas.co2TotalKg || 0).toFixed(1) %> kg</div>
+    </div>
+  </div>
+<% } %>
+
+<section>
+  <h2>Categorias de Materiais</h2>
+  <div class="grid-cards">
+    <% (categorias || []).forEach(cat => { %>
+      <div class="card">
+        <h3><%= cat.nome %></h3>
+        <p style="color: var(--texto-mutado); margin-bottom: 1rem;"><%= cat.descricao_curta %></p>
+        <span class="badge">+<%= cat.pontos_por_kg %> pts/kg</span>
+        <span class="badge">-<%= cat.fator_co2_por_kg %> kg CO₂</span>
+        <div style="margin-top: 1rem;">
+          <a href="/guia?categoria=<%= cat.slug %>" class="btn btn-outline" style="width: 100%; text-align: center;">
+            Ver orientações
+          </a>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,124 @@
+<%- include('partials/header') %>
+
+<div style="margin-top: 2rem;">
+  <h1>Meu Impacto e Créditos Verdes</h1>
+  <p style="color: var(--texto-mutado);">Olá, <strong><%= usuario.nome %></strong>! Acompanhe suas métricas e registre seus descartes.</p>
+
+  <% if (sucesso) { %>
+    <div class="alert alert-sucesso" style="margin-top: 1rem;"><%= sucesso %></div>
+  <% } %>
+  <% if (erro) { %>
+    <div class="alert alert-erro" style="margin-top: 1rem;"><%= erro %></div>
+  <% } %>
+
+  <div class="grid-cards">
+    <div class="card">
+      <p style="color: var(--texto-mutado);">Saldo de Créditos Verdes</p>
+      <div class="kpi-valor"><%= usuario.saldo_creditos_verdes %> pts</div>
+    </div>
+    <div class="card">
+      <p style="color: var(--texto-mutado);">Total de CO₂ Evitado</p>
+      <div class="kpi-valor"><%= Number(usuario.total_co2_evitado_kg || 0).toFixed(2) %> kg</div>
+    </div>
+    <div class="card">
+      <p style="color: var(--texto-mutado);">Descartes Registrados</p>
+      <div class="kpi-valor"><%= (usuario.descartes || []).length %></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 2.5rem;">
+    <h2>Registrar Nova Ação de Reciclagem</h2>
+    <form action="/descartes/registrar" method="POST" style="margin-top: 1rem;">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Ecoponto de Destino *</label>
+          <select name="id_ecoponto" class="form-control" required>
+            <option value="">Selecione o local...</option>
+            <% (ecopontos || []).forEach(ep => { %>
+              <option value="<%= ep.id_ecoponto %>"><%= ep.nome_fantasia %> (<%= ep.bairro || ep.cidade %>)</option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Categoria do Material *</label>
+          <select name="id_categoria" class="form-control" required>
+            <option value="">Selecione o material...</option>
+            <% (categorias || []).forEach(cat => { %>
+              <option value="<%= cat.id_categoria %>"><%= cat.nome %> (<%= cat.pontos_por_kg %> pts/kg)</option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Peso Estimado (kg) *</label>
+          <input type="number" step="0.01" min="0.01" name="peso_estimado_kg" class="form-control" placeholder="Ex: 2.50" required>
+        </div>
+
+        <div class="form-group">
+          <label>Observação (opcional)</label>
+          <input type="text" name="observacao_usuario" class="form-control" placeholder="Ex: Garrafas PET limpas">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Registrar Descarte</button>
+    </form>
+  </div>
+
+  <h2>Histórico de Descartes</h2>
+  <div style="overflow-x: auto; margin: 1rem 0 2.5rem;">
+    <table>
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Ecoponto</th>
+          <th>Material</th>
+          <th>Peso</th>
+          <th>Créditos</th>
+          <th>CO₂ Evitado</th>
+          <th>Código</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (usuario.descartes && usuario.descartes.length > 0) { %>
+          <% usuario.descartes.forEach(d => { %>
+            <tr>
+              <td><%= new Date(d.data_registro).toLocaleDateString('pt-BR') %></td>
+              <td><%= d.ecoponto ? d.ecoponto.nome_fantasia : '-' %></td>
+              <td><%= d.categoria ? d.categoria.nome : '-' %></td>
+              <td><%= Number(d.peso_estimado_kg).toFixed(2) %> kg</td>
+              <td>+<%= d.creditos_gerados %> pts</td>
+              <td><%= Number(d.co2_evitado_kg).toFixed(2) %> kg</td>
+              <td><span class="badge"><%= d.codigo_validacao %></span></td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr><td colspan="7" style="text-align: center;">Nenhum descarte registrado ainda.</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (beneficios && beneficios.length > 0) { %>
+    <h2>Benefícios Disponíveis para Resgate</h2>
+    <div class="grid-cards">
+      <% beneficios.forEach(ben => { %>
+        <div class="card">
+          <span class="badge"><%= ben.instituicao_parceira %></span>
+          <h3 style="margin-top: 0.5rem;"><%= ben.titulo %></h3>
+          <p><%= ben.descricao %></p>
+          <p style="margin: 0.8rem 0; font-weight: 700;">Custo: <%= ben.custo_creditos %> Créditos Verdes</p>
+          <form action="/descartes/resgatar/<%= ben.id_beneficio %>" method="POST">
+            <button type="submit" class="btn btn-primary" <%= usuario.saldo_creditos_verdes < ben.custo_creditos ? 'disabled' : '' %>>
+              Resgatar
+            </button>
+          </form>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

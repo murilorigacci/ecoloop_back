@@ -1,0 +1,76 @@
+<%- include('partials/header') %>
+
+<div style="margin-top: 2rem;">
+  <h1>Catálogo de Benefícios Parceiros</h1>
+  <p style="color: var(--texto-mutado);">Troque seus Créditos Verdes por vantagens e descontos na comunidade.</p>
+
+  <% if (usuarioLogado) { %>
+    <div class="card" style="margin-top: 1rem; background: var(--verde-suave);">
+      <strong>Seu Saldo Atual:</strong> <span class="kpi-valor" style="font-size: 1.4rem;"><%= saldoAtual %> Créditos Verdes</span>
+    </div>
+  <% } %>
+
+  <% if (sucesso) { %>
+    <div class="alert alert-sucesso" style="margin-top: 1rem;"><%= sucesso %></div>
+  <% } %>
+  <% if (erro) { %>
+    <div class="alert alert-erro" style="margin-top: 1rem;"><%= erro %></div>
+  <% } %>
+
+  <div class="grid-cards">
+    <% if (beneficios && beneficios.length > 0) { %>
+      <% beneficios.forEach(ben => { %>
+        <div class="card">
+          <span class="badge"><%= ben.instituicao_parceira %></span>
+          <h3 style="margin-top: 0.5rem;"><%= ben.titulo %></h3>
+          <p><%= ben.descricao %></p>
+          <p style="margin: 0.8rem 0;"><strong>Custo:</strong> <%= ben.custo_creditos %> pts | <strong>Estoque:</strong> <%= ben.estoque_disponivel %></p>
+
+          <% if (usuarioLogado) { %>
+            <form action="/beneficios/resgatar/<%= ben.id_beneficio %>" method="POST">
+              <button type="submit" class="btn btn-primary" <%= (saldoAtual < ben.custo_creditos || ben.estoque_disponivel <= 0) ? 'disabled' : '' %>>
+                Resgatar Benefício
+              </button>
+            </form>
+          <% } else { %>
+            <a href="/auth/login" class="btn btn-outline">Faça login para resgatar</a>
+          <% } %>
+        </div>
+      <% }) %>
+    <% } else { %>
+      <div class="card"><p>Nenhum benefício cadastrado no momento.</p></div>
+    <% } %>
+  </div>
+
+  <% if (meusResgates && meusResgates.length > 0) { %>
+    <h2>Meus Vouchers Resgatados</h2>
+    <div style="overflow-x: auto; margin: 1rem 0 2.5rem;">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Benefício</th>
+            <th>Parceiro</th>
+            <th>Créditos Usados</th>
+            <th>Código Voucher</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% meusResgates.forEach(r => { %>
+            <tr>
+              <td><%= new Date(r.data_resgate).toLocaleDateString('pt-BR') %></td>
+              <td><%= r.beneficio ? r.beneficio.titulo : '-' %></td>
+              <td><%= r.beneficio ? r.beneficio.instituicao_parceira : '-' %></td>
+              <td><%= r.creditos_debitados %> pts</td>
+              <td><span class="badge"><%= r.voucher_codigo %></span></td>
+              <td><%= r.status %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>
